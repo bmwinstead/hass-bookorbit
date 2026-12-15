@@ -23,7 +23,7 @@
     },
     "error": {
       "cannot_connect": "Cannot connect to the server. Check the URL and the network.",
-      "invalid_url": "This URL is not a BookOrbit server. Use the address you open in the browser, for example https://books.example.com.",
+      "invalid_url": "This URL is not a BookOrbit server. Use the address you open in the browser.",
       "invalid_auth": "BookOrbit refused the API key. Check the key.",
       "no_access": "The API key is valid, but it cannot read books. Check the permissions and libraries of the key."
     },
