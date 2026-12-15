@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to BookOrbit",
+        "description": "Enter the URL of your BookOrbit server and an API key. Use a read-only key that is limited to your audiobook library.",
+        "data": {
+          "url": "URL",
+          "api_key": "API key"
+        },
+        "data_description": {
+          "url": "For example https://books.example.com",
+          "api_key": "The key starts with bok_."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Enter a new API key",
+        "description": "BookOrbit refused the API key for {url}. Enter a new key.",
+        "data": {
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the server. Check the URL and the network.",
+      "invalid_url": "This URL is not a BookOrbit server. Use the address you open in the browser, for example https://books.example.com.",
+      "invalid_auth": "BookOrbit refused the API key. Check the key.",
+      "no_access": "The API key is valid, but it cannot read books. Check the permissions and libraries of the key."
+    },
+    "abort": {
+      "already_configured": "This BookOrbit server is already set up.",
+      "reauth_successful": "The new API key works."
+    }
+  },
+  "services": {
+    "get_library": {
+      "name": "Get library",
+      "description": "Returns the audiobooks. Each book has the series and the id to play it with Music Assistant.",
+      "fields": {
+        "series": {
+          "name": "Series",
+          "description": "Return only books of this series. Use the series name or the series id."
+        },
+        "search": {
+          "name": "Search",
+          "description": "Return only books where the title, author, narrator, or series name has this text."
+        }
+      }
+    },
+    "get_series": {
+      "name": "Get series",
+      "description": "Returns the series that have audiobooks, with the number of audiobooks in each."
+    }
+  }
+}

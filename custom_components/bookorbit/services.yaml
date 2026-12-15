@@ -1,0 +1,11 @@
+get_library:
+  fields:
+    series:
+      example: "The Expanse"
+      selector:
+        text:
+    search:
+      example: "leviathan"
+      selector:
+        text:
+get_series:
