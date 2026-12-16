@@ -37,15 +37,17 @@ If BookOrbit refuses the key later, Home Assistant asks you for a new key.
 
 ## Services
 
-Both services return a response. Call them with `return_response`, or use **Developer tools > Actions**.
+All services return a response. Call them with `return_response`, or use **Developer tools > Actions**.
 The integration loads the library from BookOrbit every 15 minutes. Each call reads that copy.
 It does not call BookOrbit again.
+A call with a `smart_scope` loads that scope from BookOrbit one time, then keeps it for 15 minutes.
 
 ### `bookorbit.get_library`
 
-Both fields are optional.
+All fields are optional.
 `series` is a series name or a series id.
 `search` finds text in the title, author, narrator, or series name.
+`smart_scope` limits the library to one [smart scope](#smart-scopes). The other fields then filter inside the scope.
 
 ```yaml
 action: bookorbit.get_library
@@ -87,6 +89,8 @@ response_variable: series
 
 The response lists each series that has audiobooks.
 `book_count` is the number of audiobooks, not the number of ebooks.
+The optional `smart_scope` field limits the result to the series that have a book in the scope.
+Then `book_count` counts only the books in the scope.
 
 ```yaml
 series:
@@ -95,6 +99,31 @@ series:
     book_count: 9
     cover_url: /api/bookorbit/cover/58?v=abc&authSig=...
 ```
+
+### `bookorbit.get_smart_scopes`
+
+The service takes no fields. It returns the id and the name of each smart scope.
+It always asks BookOrbit, so a new scope shows at once.
+
+```yaml
+smart_scopes:
+  - id: 3
+    name: Unread
+```
+
+## Smart scopes
+
+A smart scope is a saved filter in BookOrbit.
+Set `smart_scope` on `get_library` or `get_series` to get only the books of one scope.
+Use the scope id, for example `3`, or the scope name, for example `Unread`.
+The name is not case-sensitive.
+A value that has only digits is always an id.
+The service fails with an error if no scope has the id or the name, or if two scopes have the same name.
+The audiobook filter still applies, so the result has only the audiobooks in the scope.
+A scope that a read-only key cannot see is the same as an unknown scope.
+
+A read-only API key can list smart scopes (`GET /smart-scopes`) and can read their books.
+A key that is limited to some libraries gets only the books of those libraries.
 
 ## Play a book on a HomePod
 

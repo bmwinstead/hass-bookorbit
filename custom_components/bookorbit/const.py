@@ -27,3 +27,4 @@ MA_PROVIDER_DOMAIN = "bookorbit"
 
 SERVICE_GET_LIBRARY = "get_library"
 SERVICE_GET_SERIES = "get_series"
+SERVICE_GET_SMART_SCOPES = "get_smart_scopes"
