@@ -105,13 +105,27 @@ class BookOrbitClient:
         except NotFound as err:
             raise InvalidUrl(self.url) from err
 
-    async def query_audiobooks(self, max_pages: int = MAX_PAGES) -> list[dict]:
-        """Return every audiobook card, following the pages."""
+    async def get_smart_scopes(self) -> list[dict[str, Any]]:
+        """`GET /smart-scopes`. A read-only key may call it."""
+        payload = await self._request("GET", "/smart-scopes")
+        if not isinstance(payload, list):
+            raise InvalidUrl(self.url)
+        return payload
+
+    async def query_audiobooks(
+        self, max_pages: int = MAX_PAGES, scope_id: int | None = None
+    ) -> list[dict]:
+        """Return every audiobook card, following the pages.
+
+        With `scope_id`, only books in that smart scope. The server joins the
+        scope filter and the audio filter with AND.
+        """
+        path = "/books/query"
+        if scope_id is not None:
+            path = f"/smart-scopes/{scope_id}/books/query"
         books: list[dict] = []
         for page in range(max_pages):
-            payload = await self._request(
-                "POST", "/books/query", json=audiobook_query(page)
-            )
+            payload = await self._request("POST", path, json=audiobook_query(page))
             items = payload.get("items") if isinstance(payload, dict) else None
             if not isinstance(items, list):
                 raise InvalidUrl(self.url)

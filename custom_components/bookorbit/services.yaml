@@ -8,4 +8,14 @@ get_library:
       example: "leviathan"
       selector:
         text:
+    smart_scope:
+      example: "Unread"
+      selector:
+        text:
 get_series:
+  fields:
+    smart_scope:
+      example: "Unread"
+      selector:
+        text:
+get_smart_scopes:

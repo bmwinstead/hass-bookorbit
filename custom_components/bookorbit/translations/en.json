@@ -44,12 +44,26 @@
         "search": {
           "name": "Search",
           "description": "Return only books where the title, author, narrator, or series name has this text."
+        },
+        "smart_scope": {
+          "name": "Smart scope",
+          "description": "Return only books in this BookOrbit smart scope. Use the scope id or the scope name. The name is not case-sensitive."
         }
       }
     },
     "get_series": {
       "name": "Get series",
-      "description": "Returns the series that have audiobooks, with the number of audiobooks in each."
+      "description": "Returns the series that have audiobooks, with the number of audiobooks in each. With a smart scope, returns only the series that have a book in the scope. The count is the number of books in the scope.",
+      "fields": {
+        "smart_scope": {
+          "name": "Smart scope",
+          "description": "Return only books in this BookOrbit smart scope. Use the scope id or the scope name. The name is not case-sensitive."
+        }
+      }
+    },
+    "get_smart_scopes": {
+      "name": "Get smart scopes",
+      "description": "Returns the BookOrbit smart scopes with their ids and names. Use an id or a name as the smart scope in the other services."
     }
   }
 }

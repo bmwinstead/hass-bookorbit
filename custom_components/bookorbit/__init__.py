@@ -27,13 +27,19 @@ from .const import (
     DOMAIN,
     SERVICE_GET_LIBRARY,
     SERVICE_GET_SERIES,
+    SERVICE_GET_SMART_SCOPES,
 )
 from .coordinator import BookOrbitConfigEntry, BookOrbitCoordinator
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
+SMART_SCOPE_SCHEMA = {vol.Optional("smart_scope"): cv.string}
 GET_LIBRARY_SCHEMA = vol.Schema(
-    {vol.Optional("series"): cv.string, vol.Optional("search"): cv.string}
+    {
+        vol.Optional("series"): cv.string,
+        vol.Optional("search"): cv.string,
+        **SMART_SCOPE_SCHEMA,
+    }
 )
 
 
@@ -42,6 +48,16 @@ def _coordinator(hass: HomeAssistant) -> BookOrbitCoordinator:
     if not entries:
         raise ServiceValidationError("BookOrbit is not set up.")
     return entries[0].runtime_data
+
+
+async def _rows(hass: HomeAssistant, call: ServiceCall) -> list[dict[str, Any]]:
+    """The cached library, or the rows of the smart scope the call names."""
+    coordinator = _coordinator(hass)
+    if not (ref := call.data.get("smart_scope", "").strip()):
+        return coordinator.data
+    return await coordinator.async_scope_rows(
+        await coordinator.async_resolve_scope(ref)
+    )
 
 
 def _matches_series(row: dict[str, Any], wanted: str) -> bool:
@@ -70,7 +86,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the services and the cover view once."""
 
     async def get_library(call: ServiceCall) -> ServiceResponse:
-        rows = _coordinator(hass).data
+        rows = await _rows(hass, call)
         if series := call.data.get("series"):
             rows = [r for r in rows if _matches_series(r, series)]
         if search := call.data.get("search"):
@@ -79,7 +95,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     async def get_series(call: ServiceCall) -> ServiceResponse:
         series: dict[int, dict[str, Any]] = {}
-        for row in _coordinator(hass).data:
+        for row in await _rows(hass, call):
             for s in row["series"]:
                 entry = series.setdefault(
                     s["id"],
@@ -106,10 +122,21 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         schema=GET_LIBRARY_SCHEMA,
         supports_response=SupportsResponse.ONLY,
     )
+
+    async def get_smart_scopes(call: ServiceCall) -> ServiceResponse:
+        return {"smart_scopes": await _coordinator(hass).async_smart_scopes(force=True)}
+
     hass.services.async_register(
         DOMAIN,
         SERVICE_GET_SERIES,
         get_series,
+        schema=vol.Schema(SMART_SCOPE_SCHEMA),
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_GET_SMART_SCOPES,
+        get_smart_scopes,
         schema=vol.Schema({}),
         supports_response=SupportsResponse.ONLY,
     )
